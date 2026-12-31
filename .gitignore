@@ -1,0 +1,13 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Personal reference media (not used by the app)
+WhatsApp Video*.mp4

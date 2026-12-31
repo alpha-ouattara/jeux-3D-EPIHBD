@@ -1,0 +1,4 @@
+Optionnel : dépose ta chanson préférée ici sous le nom :
+- music.mp3
+
+Si ce dossier reste vide, le musée joue automatiquement une douce mélodie au piano intégrée.

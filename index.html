@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120b1f" />
+  <title>Balade au Mémorial Thomas Sankara — Joyeux 19 ans Épiphanie ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Conteneur WebGL Three.js -->
+  <div id="canvas-root"></div>
+
+  <!-- Couche de confettis DOM -->
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- HUD Minimaliste en jeu -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-objective" id="hud-objective">
+      <span class="hud-dot"></span>
+      <span id="hud-objective-text">Va retrouver Alpha au début de l'allée</span>
+    </div>
+
+    <div class="hud-actions">
+      <div class="hud-counter hidden" id="hud-counter">0/3 souvenirs</div>
+      <button id="btn-sound" class="hud-icon-btn" aria-label="Activer ou couper le son" title="Son">🔊</button>
+      <button id="btn-help" class="hud-icon-btn" aria-label="Aide des contrôles" title="Aide">?</button>
+    </div>
+  </header>
+
+  <!-- Contrôles mobiles : Joystick virtuel en bas à gauche -->
+  <div id="joystick-zone" class="joystick-zone hidden" aria-hidden="true">
+    <div class="joystick-base" id="joystick-base">
+      <div class="joystick-knob" id="joystick-knob"></div>
+    </div>
+  </div>
+
+  <!-- Bouton d'interaction contextuel en bas à droite -->
+  <button id="interact-btn" class="interact-btn hidden">
+    <span class="interact-icon" id="interact-icon">✨</span>
+    <span class="interact-text" id="interact-text">Interagir</span>
+    <span class="interact-key">E</span>
+  </button>
+
+  <!-- Toast discret d'information -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Racine pour les modales (Intro, Dialogue Alpha, Échecs, Souvenirs, Finale, Aide) -->
+  <div id="modal-root"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

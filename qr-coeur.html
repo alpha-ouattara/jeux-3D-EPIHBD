@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur de QR Code Cœur ❤️ — WhatsApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #13080d;
+      --card: #1f0e16;
+      --border: rgba(255, 214, 224, 0.16);
+      --pink: #d93b75;
+      --cream: #fdf6f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #381122, var(--bg) 65%);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; padding: 22px; }
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .sub {
+      font-size: 14px;
+      color: rgba(253, 246, 240, 0.72);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f0a8bf;
+      margin-bottom: 8px;
+    }
+    input[type="url"], input[type="color"] {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 14px;
+      padding: 13px 14px;
+      margin-bottom: 18px;
+      outline: none;
+    }
+    input[type="url"]:focus {
+      border-color: var(--pink);
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    input[type="color"] {
+      width: 56px;
+      height: 44px;
+      padding: 4px;
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #e0417b, #b01e52);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(217, 59, 117, 0.35);
+      transition: transform 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .tip {
+      margin-top: 16px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(253, 246, 240, 0.6);
+    }
+    .wa-preview {
+      background: #0b141a;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .wa-bubble {
+      background: #005c4b;
+      color: #e9edef;
+      padding: 8px 12px;
+      border-radius: 12px 12px 2px 12px;
+      font-size: 14px;
+      max-width: 90%;
+    }
+    .wa-img-bubble {
+      background: #005c4b;
+      padding: 6px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 310px;
+    }
+    #qr-canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section>
+      <h1>QR Code Cœur ❤️</h1>
+      <p class="sub">
+        Colle l'adresse de ton musée une fois mis en ligne (ex. sur Vercel ou Netlify), puis télécharge le QR Code en forme de cœur prêt à envoyer sur WhatsApp.
+      </p>
+
+      <label for="url-input">Lien de ton musée 3D</label>
+      <input id="url-input" type="url" value="" placeholder="Colle ici le lien de ton site déployé" />
+
+      <label for="color-input">Couleur du cœur</label>
+      <div class="color-row">
+        <input id="color-input" type="color" value="#d93b75" />
+        <span style="font-size: 13px; opacity: 0.75;">Rose framboise (fidèle à la vidéo)</span>
+      </div>
+
+      <button id="download-btn" class="btn">Télécharger le QR Code Cœur (PNG)</button>
+
+      <p class="tip">
+        💡 Astuce : le QR code au centre utilise une correction d'erreur élevée (niveau H) avec une marge propre pour être scanné instantanément par iPhone et Android. Teste-le toujours avec ton téléphone avant de l'envoyer !
+      </p>
+    </section>
+
+    <section class="wa-preview">
+      <div class="wa-bubble">Joyeux anniversaire !! 🎂❤️</div>
+      <div class="wa-img-bubble">
+        <canvas id="qr-canvas" width="1000" height="1000"></canvas>
+      </div>
+      <div class="wa-bubble">Ouvre quand tu es seule</div>
+    </section>
+  </main>
+
+  <script>
+    const urlInput = document.getElementById('url-input');
+    const colorInput = document.getElementById('color-input');
+    const canvas = document.getElementById('qr-canvas');
+    const ctx = canvas.getContext('2d');
+    const downloadBtn = document.getElementById('download-btn');
+
+    // Équation implicite d'un cœur centré
+    function insideHeart(nx, ny) {
+      const x = nx;
+      const y = -ny + 0.14;
+      const a = x * x + y * y - 1;
+      return a * a * a - x * x * y * y * y <= 0;
+    }
+
+    function renderHeartQR() {
+      const fallback = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin
+        : 'Joyeux Anniversaire';
+      const text = (urlInput.value || fallback).trim();
+      const color = colorInput.value || '#d93b75';
+
+      // Génération du vrai QR code (niveau H)
+      const qr = qrcode(0, 'H');
+      qr.addData(text);
+      qr.make();
+      const qrCount = qr.getModuleCount();
+
+      // Grille globale plus large pour dessiner la silhouette du cœur autour du QR
+      const pad = Math.ceil(qrCount * 0.42);
+      const gridSize = qrCount + pad * 2;
+      const size = canvas.width;
+      const margin = 56;
+      const cell = (size - margin * 2) / gridSize;
+
+      // Fond blanc pur
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // Position du carré QR centré dans la partie large du cœur
+      const qrStartX = pad;
+      const qrStartY = Math.floor(pad * 0.72);
+
+      // Générateur pseudo-aléatoire déterministe pour les pixels décoratifs du cœur
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      // 1. Dessiner les modules décoratifs formant le cœur autour du QR
+      ctx.fillStyle = color;
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          const inQrBox =
+            c >= qrStartX - 1 &&
+            c <= qrStartX + qrCount &&
+            r >= qrStartY - 1 &&
+            r <= qrStartY + qrCount;
+
+          if (inQrBox) continue;
+
+          const nx = ((c + 0.5) / gridSize - 0.5) * 2.55;
+          const ny = ((r + 0.5) / gridSize - 0.5) * 2.45;
+
+          if (insideHeart(nx, ny)) {
+            const edge =
+              !insideHeart(nx + 0.09, ny) ||
+              !insideHeart(nx - 0.09, ny) ||
+              !insideHeart(nx, ny + 0.09) ||
+              !insideHeart(nx, ny - 0.09);
+
+            if (edge || rand() > 0.42) {
+              const x = margin + c * cell;
+              const y = margin + r * cell;
+              ctx.fillRect(x + 0.4, y + 0.4, cell - 0.6, cell - 0.6);
+            }
+          }
+        }
+      }
+
+      // 2. Dessiner le vrai QR Code net et 100% scannable au centre
+      ctx.fillStyle = color;
+      for (let r = 0; r < qrCount; r++) {
+        for (let c = 0; c < qrCount; c++) {
+          if (qr.isDark(r, c)) {
+            const x = margin + (qrStartX + c) * cell;
+            const y = margin + (qrStartY + r) * cell;
+            ctx.fillRect(x, y, cell + 0.35, cell + 0.35);
+          }
+        }
+      }
+    }
+
+    urlInput.addEventListener('input', renderHeartQR);
+    colorInput.addEventListener('input', renderHeartQR);
+
+    downloadBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'qr-code-coeur-anniversaire.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    renderHeartQR();
+  </script>
+</body>
+</html>

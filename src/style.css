@@ -1,0 +1,791 @@
+/* ============================================================================
+   DESIGN SYSTEM — BALADE AU MÉMORIAL THOMAS SANKARA (19 ANS D'ÉPIPHANIE)
+   Palette : Nuit étoilée (#120b1f), Or doux (#F5C77A), Corail floral (#FF758F)
+   ============================================================================ */
+
+:root {
+  --bg-night: #120b1f;
+  --glass-bg: rgba(20, 14, 36, 0.78);
+  --glass-bg-soft: rgba(20, 14, 36, 0.62);
+  --glass-border: rgba(245, 199, 122, 0.28);
+  --gold: #f5c77a;
+  --gold-strong: #f0b252;
+  --coral: #ff758f;
+  --coral-dark: #d94c6b;
+  --mint: #7ef2c8;
+  --text: #fdf7ef;
+  --text-muted: rgba(253, 247, 239, 0.76);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-night);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+#canvas-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#canvas-root canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* ---------- HUD Supérieur ---------- */
+.hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hud-objective {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+  max-width: min(380px, 64vw);
+}
+
+.hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  flex-shrink: 0;
+  animation: pulseDot 1.8s infinite;
+}
+
+.hud-actions {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-counter {
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(245, 199, 122, 0.16);
+  border: 1px solid rgba(245, 199, 122, 0.4);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+}
+
+.hud-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.hud-icon-btn:hover {
+  transform: scale(1.06);
+  background: rgba(38, 25, 64, 0.9);
+}
+
+/* ---------- Joystick Tactile (Mobile-first) ---------- */
+.joystick-zone {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: 124px;
+  height: 124px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  transition: opacity 0.35s ease;
+}
+
+.joystick-base {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: rgba(20, 14, 36, 0.48);
+  border: 2px solid rgba(245, 199, 122, 0.35);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.joystick-knob {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe6b3, var(--gold));
+  box-shadow: 0 4px 16px rgba(245, 199, 122, 0.55);
+  transition: transform 0.04s linear;
+}
+
+/* ---------- Bouton d'Interaction Contextuel ---------- */
+.interact-btn {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 200, 0.45);
+  background: linear-gradient(135deg, #f5c77a, #e29b4b);
+  color: #1c112b;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 34px rgba(245, 199, 122, 0.42);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  animation: floatGentle 2.2s ease-in-out infinite;
+}
+
+.interact-btn:active {
+  transform: scale(0.95);
+}
+
+.interact-key {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(28, 17, 43, 0.16);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .interact-key {
+    display: none;
+  }
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  max-width: min(460px, 90vw);
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: rgba(22, 16, 40, 0.92);
+  border: 1px solid rgba(245, 199, 122, 0.42);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* ---------- Modales Glassmorphism ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 6, 22, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  touch-action: auto;
+}
+
+.intro-backdrop {
+  background: rgba(12, 7, 26, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.finale-backdrop {
+  background: rgba(12, 7, 26, 0.34);
+  backdrop-filter: blur(3px);
+  align-items: flex-end;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.glass-card {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: clamp(22px, 4vw, 32px);
+  border-radius: 24px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: text;
+}
+
+.finale-card {
+  max-width: 540px;
+  background: rgba(20, 14, 38, 0.82);
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.serif-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(24px, 5.5vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fffaf0;
+  margin-bottom: 12px;
+}
+
+.serif-title-sm {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: #fffaf0;
+  margin-bottom: 10px;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.card-subtitle-sm {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+/* ---------- Intro : Mini-verrou 4 chiffres ---------- */
+.pin-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(245, 199, 122, 0.22);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.pin-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.pin-input {
+  width: 170px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(245, 199, 122, 0.45);
+  background: rgba(12, 8, 24, 0.75);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-align: center;
+  outline: none;
+}
+
+.pin-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 199, 122, 0.2);
+}
+
+.pin-input.shake {
+  animation: shakeAnim 0.35s ease;
+}
+
+.pin-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pin-error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #ff99ac;
+  font-weight: 600;
+}
+
+.sound-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  cursor: pointer;
+}
+
+.intro-btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.controls-note {
+  margin-top: 16px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(253, 247, 239, 0.56);
+  text-align: center;
+}
+
+/* ---------- Boutons ---------- */
+.btn-gold {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-strong));
+  color: #1b1029;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 199, 122, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(245, 199, 122, 0.45);
+}
+
+.btn-coral {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--coral), var(--coral-dark));
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(217, 76, 107, 0.36);
+  transition: transform 0.2s ease;
+}
+
+.btn-coral:hover {
+  transform: translateY(-1px);
+}
+
+.btn-ghost-sm {
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-ghost-sm:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modal-actions.split {
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ---------- Dialogue Alpha ---------- */
+.dialogue-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.avatar-chip {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--coral));
+  color: #1c112b;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dialogue-body {
+  font-size: 14px;
+  line-height: 1.62;
+  color: rgba(253, 247, 239, 0.9);
+}
+
+.dialogue-body p + p {
+  margin-top: 11px;
+}
+
+/* ---------- Mini-jeu d'Échecs ---------- */
+.chess-card {
+  max-width: 450px;
+}
+
+.chess-board {
+  width: min(336px, 82vw);
+  height: min(336px, 82vw);
+  margin: 0 auto 12px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.chess-sq {
+  position: relative;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease;
+}
+
+.chess-sq.light {
+  background: #f0e1c9;
+}
+
+.chess-sq.dark {
+  background: #7c5c7a;
+}
+
+.chess-sq.selected {
+  background: #f5c77a !important;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.chess-sq.candidate::after {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(245, 199, 122, 0.85);
+  position: absolute;
+}
+
+.chess-sq.mate-square {
+  background: #5bd99a !important;
+  box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.7);
+}
+
+.chess-piece {
+  font-size: clamp(22px, 6vw, 30px);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.chess-piece.w {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(20, 12, 30, 0.9);
+}
+
+.chess-piece.b {
+  color: #191224;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.coord-rank, .coord-file {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.coord-rank {
+  top: 2px;
+  left: 3px;
+  color: #24172b;
+}
+
+.coord-file {
+  bottom: 1px;
+  right: 3px;
+  color: #24172b;
+}
+
+.chess-feedback {
+  min-height: 22px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.chess-feedback.victory {
+  color: var(--mint);
+  font-size: 15px;
+}
+
+.chess-feedback.hint {
+  color: #ffb3c6;
+}
+
+/* ---------- Souvenir 2 (Ordonnance + Bon VIP Alloco) ---------- */
+.rx-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(126, 242, 200, 0.08);
+  border: 1px solid rgba(126, 242, 200, 0.28);
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.rx-title {
+  font-weight: 700;
+  color: var(--mint);
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.rx-note {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.vip-ticket {
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(245, 199, 122, 0.16), rgba(255, 117, 143, 0.14));
+  border: 1.5px dashed rgba(245, 199, 122, 0.58);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.vip-title {
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.vip-bonus {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffd3dc;
+  font-weight: 600;
+}
+
+/* ---------- Souvenir 3 (Jardin) ---------- */
+.garden-bloom-status {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mint);
+  min-height: 18px;
+}
+
+/* ---------- Finale ---------- */
+.finale-signature {
+  margin-top: 14px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 24px;
+  color: var(--gold);
+  text-align: right;
+}
+
+.voice-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(245, 199, 122, 0.25);
+}
+
+.voice-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.voice-box audio {
+  width: 100%;
+  height: 36px;
+}
+
+.finale-reminder {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.finale-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* ---------- Aide ---------- */
+.help-list {
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.help-list li + li {
+  margin-top: 8px;
+}
+
+/* ---------- Confettis ---------- */
+#confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+
+/* ---------- Animations ---------- */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.35); opacity: 0.6; }
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+@keyframes shakeAnim {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-7px); }
+  75%      { transform: translateX(7px); }
+}
+
+@keyframes confettiFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+
+/* ---------- Mobile Paysage ---------- */
+@media (max-height: 500px) {
+  .joystick-zone {
+    width: 98px;
+    height: 98px;
+    bottom: 10px;
+  }
+  .joystick-base {
+    width: 86px;
+    height: 86px;
+  }
+  .joystick-knob {
+    width: 38px;
+    height: 38px;
+  }
+}
